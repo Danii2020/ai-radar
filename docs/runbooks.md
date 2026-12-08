@@ -316,7 +316,7 @@ Done on 2026-10-28 (CI access stack, both secrets, the protection ruleset, and t
 3. Re-bootstrap CDK with the scoped policies (account-wide; it also governs your own `cdk deploy`), using the CLI version CI pins:
 
    ```bash
-   npx aws-cdk@2.1132.0 bootstrap aws://<account-id>/us-east-1 \
+   npx aws-cdk@2.1149.0 bootstrap aws://<account-id>/us-east-1 \
      --cloudformation-execution-policies "<ExecutionPolicyArn1>,<ExecutionPolicyArn2>"
    ```
 

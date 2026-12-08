@@ -79,7 +79,7 @@ jobs:
         with:
           node-version: "22"
       - name: Install the CDK CLI
-        run: npm install --global aws-cdk@2.1132.0
+        run: npm install --global aws-cdk@2.1149.0
       - name: Validate the pinned deploy context
         run: uv run python -m scripts.ci.deploy_context
       - name: Synthesize all stacks with the pinned context
