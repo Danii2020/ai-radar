@@ -17,7 +17,7 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:
-          version: "0.7.17"
+          version: "0.13.13"
           python-version: "3.12"
           enable-cache: true
           cache-dependency-glob: uv.lock
@@ -36,7 +36,7 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:
-          version: "0.7.17"
+          version: "0.13.13"
           python-version: "3.12"
           enable-cache: true
           cache-dependency-glob: uv.lock
@@ -68,7 +68,7 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:
-          version: "0.7.17"
+          version: "0.13.13"
           python-version: "3.12"
           enable-cache: true
           cache-dependency-glob: uv.lock

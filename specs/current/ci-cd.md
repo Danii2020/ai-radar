@@ -329,8 +329,11 @@ Notes:
 - Round 1 findings F1–F6 and F9 were closed in round 2. F7 (actionlint over all five workflows with
   shellcheck) is closed on reused evidence: actionlint 1.7.12 and shellcheck 0.11.0 exited 0, recorded in
   `tasks.md` O19. The auditor did not re-run it, because the binary download was blocked in that session.
-- The auditor's recommendations, which are not reservations and are not adopted: `allowed-account-ids` on
-  `configure-aws-credentials` as a second account guard; Dependabot for the `github-actions` ecosystem.
+- The auditor's recommendations, which are not reservations: `allowed-account-ids` on
+  `configure-aws-credentials` as a second account guard (not adopted); Dependabot for the `github-actions`
+  ecosystem (adopted 2026-12-07 without a spec, in `.github/dependabot.yml` together with `uv` and `npm`;
+  `backend-pr.yml` skips the `diff` job for PRs authored by `dependabot[bot]`, and
+  `tests/test_ci_workflows.py` pins that. See "CI/CD" in README.md).
 - The live tiers (lint on a PR, the diff, the deploy, the smoke, the protection read-back) are recorded as
   human-only in the execution plan's Validation table and in `tasks.md` O12. The audit did not run them.
 

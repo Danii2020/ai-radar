@@ -226,6 +226,15 @@ def test_diff_job_runs_only_for_pull_requests_from_the_same_repository():
     assert "github.event.pull_request.head.repo.full_name == github.repository" in str(job.get("if", ""))
 
 
+def test_diff_job_is_skipped_for_dependabot_pull_requests_and_explained():
+    # Dependabot runs get only Dependabot secrets, so the OIDC role ARN would be empty. Keyed on the PR
+    # author: github.actor changes on a human re-run while the secret restriction does not.
+    jobs = _jobs(_wf(PR))
+    assert "github.event.pull_request.user.login != 'dependabot[bot]'" in str(jobs["diff"].get("if", ""))
+    assert "github.event.pull_request.user.login == 'dependabot[bot]'" in str(jobs["diff-skipped"].get("if", ""))
+    assert "github.actor" not in str(jobs["diff"].get("if", ""))
+
+
 def test_diff_job_compares_templates_through_the_wrapper_and_the_read_only_lookup_path():
     wf = _wf(PR)
     job = _jobs(wf)["diff"]

@@ -12,8 +12,11 @@ concurrency:
 jobs:
   checks:
     uses: ./.github/workflows/backend-checks.yml
+  # Dependabot PRs are skipped too: their runs get only Dependabot secrets (so no AWS_ACCOUNT_ID), and a
+  # freshly bumped, unreviewed dependency should not run with an OIDC token. Keyed on the PR author, not
+  # github.actor, because the restriction holds even when a human re-runs the job.
   diff:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -27,7 +30,7 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:
-          version: "0.7.17"
+          version: "0.13.13"
           python-version: "3.12"
           enable-cache: true
           cache-dependency-glob: uv.lock
@@ -72,10 +75,10 @@ jobs:
             done
           } >> "$GITHUB_STEP_SUMMARY"
   diff-skipped:
-    if: github.event.pull_request.head.repo.full_name != github.repository
+    if: github.event.pull_request.head.repo.full_name != github.repository || github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Explain the skipped diff
         run: |
-          echo "diff skipped: fork PRs get no AWS credentials" >> "$GITHUB_STEP_SUMMARY"
+          echo "diff skipped: fork and Dependabot PRs get no AWS credentials" >> "$GITHUB_STEP_SUMMARY"

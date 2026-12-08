@@ -4,7 +4,7 @@
 FROM --platform=linux/arm64 public.ecr.aws/lambda/python:3.12
 
 # uv is the ONLY installer — no pip, no requirements.txt in the repo.
-COPY --from=ghcr.io/astral-sh/uv:0.7.17 /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /usr/local/bin/uv
 
 # Dependency layer: pyproject.toml + uv.lock only, resolved from the lockfile.
 # `--only-group chat_api` installs boto3 and pydantic-settings. boto3 is
