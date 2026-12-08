@@ -18,7 +18,8 @@ const NEXT_CURSOR: string = fixtures.next_cursor
 // Playwright runs from apps/web.
 const STDERR_LOG = join(process.cwd(), 'e2e/.tmp/app-populated.stderr.log')
 
-// Locals whose computed style is recorded (CSS-module class "<file>-module__<hash>__<local>").
+// Locals whose computed style is recorded. CSS-module classes are compared by their local name only:
+// Next <16.4 emits "<file>-module__<hash>__<local>", Next >=16.4 production builds emit "<hash>_<local>".
 const STYLE_LOCALS = [
   'feedPage', 'masthead', 'wordmark', 'tagline', 'feedList', 'card', 'cardTitle',
   'cardTitleLink', 'urlLine', 'summary', 'takeaways', 'cardTags', 'chip', 'chipActive',
@@ -38,16 +39,32 @@ const STYLE_PROPS = [
 async function captureRoot(page: Page) {
   return page.evaluate(
     ({ locals, props }) => {
-      // The FeedView root: the element carrying the `feedPage` module class.
-      const root = document.querySelector('[class*="-module__"][class*="__feedPage"]') as HTMLElement
-      // "<file>-module__<hash>__<local>" -> "<file>-module__<local>"; nothing else is rewritten.
-      const classRe = /([\w-]+-module)__[A-Za-z0-9-]+?__([A-Za-z0-9-]+)/g
-      const dom = root.outerHTML.replace(classRe, '$1__$2')
-
+      // A CSS-module class token -> its local name, in either Next naming scheme; null for any other class.
+      const localOf = (c: string) =>
+        /^[\w-]+-module__[A-Za-z0-9_-]+?__([A-Za-z][A-Za-z0-9]*)$/.exec(c)?.[1] ??
+        /^[A-Za-z0-9_-]{6}_([A-Za-z][A-Za-z0-9]*)$/.exec(c)?.[1] ??
+        null
       const localsOf = (el: Element) =>
         Array.from(el.classList)
-          .map((c) => /^[\w-]+-module__[A-Za-z0-9-]+?__([A-Za-z0-9-]+)$/.exec(c)?.[1])
-          .filter((c): c is string => c !== undefined)
+          .map(localOf)
+          .filter((c): c is string => c !== null)
+
+      // The FeedView root: the element carrying the `feedPage` module class.
+      const root = Array.from(document.querySelectorAll('[class]')).find((el) =>
+        localsOf(el).includes('feedPage'),
+      ) as HTMLElement
+      // Every module class becomes its local name; other classes and all text are left as they are.
+      const clone = root.cloneNode(true) as HTMLElement
+      for (const el of [clone, ...Array.from(clone.querySelectorAll('[class]'))]) {
+        el.setAttribute(
+          'class',
+          Array.from(el.classList)
+            .map((c) => localOf(c) ?? c)
+            .join(' '),
+        )
+      }
+      const dom = clone.outerHTML
+
       const styles: Record<string, Record<string, string>> = {}
       const record = (key: string, el: Element) => {
         if (styles[key]) return
