@@ -81,7 +81,7 @@ jobs:
         with:
           node-version: "22"
       - name: Install the CDK CLI
-        run: npm install --global aws-cdk@2.1132.0
+        run: npm install --global aws-cdk@2.1149.0
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
         with:

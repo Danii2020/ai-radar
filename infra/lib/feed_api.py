@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 from aws_cdk import Duration, RemovalPolicy
 from aws_cdk import aws_apigatewayv2 as apigwv2
@@ -133,7 +133,7 @@ class FeedApi(Construct):
 
         # 3. Docker-image Lambda (AD-1/AD-2): pydantic + app code only, no
         #    langgraph/bedrock-agentcore/tavily-python/feedparser/rich.
-        function_kwargs = {
+        function_kwargs: dict[str, Any] = {
             "function_name": "ai-radar-feed-api",
             "code": lambda_.DockerImageCode.from_image_asset(
                 str(_REPO_ROOT),
