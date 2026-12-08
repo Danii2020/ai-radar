@@ -1,0 +1,46 @@
+# Frontend checks: unit tests and a production build of apps/web.
+# harny-feedback-apps-web.yml covers eslint and tsc only; this catches what they cannot, such as a Next.js
+# or React bump (often from Dependabot) that type-checks but breaks `next build` or a test.
+# The build needs no environment variables: every API call happens at request time.
+# Not a required check: the path filter means it does not run on every PR.
+name: web checks
+on:
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/web-checks.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/web-checks.yml"
+permissions:
+  contents: read
+concurrency:
+  group: web-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Unit tests (vitest)
+        run: npm test
+      - name: Production build (next build)
+        run: npm run build

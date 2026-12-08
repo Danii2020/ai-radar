@@ -213,9 +213,10 @@ Step-by-step runbooks (agent deploy, smoke tests, schedule, observability querie
 | Workflow | Trigger | What it does |
 |---|---|---|
 | `backend-checks.yml` | called by the two below | `pytest`, `ruff`, `mypy`, `actionlint`, and `cdk synth` of all seven stacks with the pinned context plus a schedule guard. No AWS credentials |
-| `backend-pr.yml` | pull request | The checks, then (same-repo PRs only) a read-only `cdk diff` of all seven stacks to the job summary through a lookup-only role. Fork PRs get no AWS credentials |
+| `backend-pr.yml` | pull request | The checks, then (same-repo PRs only) a read-only `cdk diff` of all seven stacks to the job summary through a lookup-only role. Fork and Dependabot PRs get no AWS credentials |
 | `backend-deploy.yml` | push to `main`, or manual `deploy_all` | Checks, plan, deploy, smoke. One fixed concurrency group, never cancelled, no approval gate |
 | `harny-feedback.yml`, `harny-feedback-apps-web.yml` | pull request, push | Harness lint and type checks (ruff + mypy; eslint + tsc), gitleaks |
+| `web-checks.yml` | pull request, push to `main`, only when `apps/web/**` changes | `npm test` (vitest) and `npm run build` for `apps/web`. Needs no env vars. Not a required check |
 
 How the deploy works:
 
@@ -227,6 +228,13 @@ How the deploy works:
 - `scripts/ci/repo_protection.py` sets the `main` ruleset (PR and the three check jobs required, no force push). Required approvals are 0 while there is one maintainer.
 - The repository is public. No control relies on hiding a workflow, role name or account id. Trust policies pin the exact `sub` for `refs/heads/main`.
 - Rollback: revert on a branch and merge; the pipeline redeploys the previous state. A flaky smoke (502/504) can be re-run before reverting.
+
+Dependency updates (`.github/dependabot.yml`):
+
+- Dependabot opens update PRs for `uv` (repo root, weekly, minor and patch grouped into one PR), `npm` (`apps/web`, weekly, with `next` and `react` packages grouped) and GitHub Actions (monthly, one PR). Version updates wait 7 days after a release (cooldown); security updates do not.
+- Nothing auto-merges. Merging a `uv.lock` bump redeploys every agent and API, and merging an Actions bump that touches a `backend-*.yml` redeploys everything, so merge by hand once the checks pass.
+- Dependabot PRs skip the `cdk diff` job: their runs get only Dependabot secrets, and unreviewed dependency code should not get an OIDC token.
+- Not covered, bumped by hand and kept equal: the uv version (`version:` of `setup-uv` in the backend workflows and `COPY --from=ghcr.io/astral-sh/uv:<v>` in `Dockerfile.feed_api` and `Dockerfile.chat_api`, 0.13.13 since 2026-12-07) and the Docker base images. Dependabot's uv runs a newer uv than the old 0.7.17 pin, so a lockfile it writes must stay readable by CI's `uv sync --frozen`.
 
 One-time bootstrap steps, the 2026-10-28 log-leak cleanup, and the risk register are in [`docs/runbooks.md`](docs/runbooks.md#cicd-one-time-bootstrap). The capability spec is [`specs/current/ci-cd.md`](specs/current/ci-cd.md).
 
