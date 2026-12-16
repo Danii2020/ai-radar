@@ -41,6 +41,10 @@ updates:
       # @types/node tracks the Node runtime major, which moves on purpose, not on npm's release cadence.
       - dependency-name: "@types/node"
         update-types: [version-update:semver-major]
+      # typescript-eslint (through eslint-config-next) supports TypeScript below 6.1, and 7.x fails `npm ci`
+      # on that peer range. Remove once typescript-eslint supports TypeScript 7.
+      - dependency-name: "typescript"
+        versions: [">=6.1"]
     groups:
       next:
         patterns: ["next", "eslint-config-next"]
